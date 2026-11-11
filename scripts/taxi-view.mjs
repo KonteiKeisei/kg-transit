@@ -102,8 +102,8 @@ export const TOUCHDOWN_AT = 21;
 /** How long the recordings run, in seconds (Takeoff.ogg, Landing.ogg). */
 export const TAKEOFF_SOUND_LENGTH = 69.4;
 export const LANDING_SOUND_LENGTH = 54.8;
-/** PilotBriefing.ogg: the captain's word to the cabin, from the start of taxiing out. */
-export const BRIEFING_SOUND_LENGTH = 52.3;
+/** PilotBriefing.ogg: the captain's word to the cabin, from the start of taxiing out ("Your captain speaking", by Devioushearts). */
+export const BRIEFING_SOUND_LENGTH = 42.1;
 /** PilotLanding.ogg: the captain's word before landing, from the start of the descent in the cabin. */
 export const LANDING_BRIEFING_LENGTH = 60.5;
 /** The taxi loop's level while the captain speaks. */
