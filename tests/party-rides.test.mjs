@@ -183,6 +183,24 @@ test("with KG Realms (no KG Cities), the party token at a station boards as a pa
   assert.equal(dialog.party, gambits);
 });
 
+test("boarding never reads an inactive module's flags, in a KG Cities world or a KG Realms world", () => {
+  // 4.10.0 read getFlag("kg-cities") and getFlag("kg-realms") on every member; Foundry throws for a
+  // scope that is not active, so Board failed in both worlds. These actors throw the same way.
+  for (const host of ["kg-cities", "kg-realms"]) {
+    const strict = (id, extra = {}) => ({ id, name: id, type: "character", hasPlayerOwner: true, system: { currency: {} }, flags: {}, ...extra,
+      getFlag(scope) { if (scope !== host) throw Error(`Flag scope "${scope}" is not valid or not currently active`); return null; } });
+    const ann = strict("ann"), cab = strict("cab", { flags: { "kg-cities": { vehicle: { vehicle: true } } } }), van = strict("van", { type: "vehicle" });
+    const crew = { id: "g1", type: "group", system: { members: [{ actor: ann }, { actor: cab }, { actor: van }], currency: {} } };
+    world({ host, api: host === "kg-realms" ? { parties: { members: () => [ann, cab, van] } } : undefined });
+    const tokens = [{ id: "crew-token", name: "The Crew", actor: crew, center: { x: 600, y: 400 } }];
+    game.actors = [ann, cab, van, crew];
+    globalThis.canvas = { scene: { grid: { size: 100 }, tokens: [], getFlag: () => DEMO }, tokens: { placeables: tokens, controlled: [], get: (id) => tokens.find((t) => t.id === id) } };
+    const dialog = new BoardDialog({ originId: "a", layer: {}, ride: { partyRide: () => null } });
+    // KG Cities' vehicle flag counts only where KG Cities runs; a vehicle actor never rides.
+    assert.deepEqual([...dialog.selected].sort(), host === "kg-cities" ? ["ann"] : ["ann", "cab"], host);
+  }
+});
+
 test("member references stored as ids still resolve, and KG Realms trips under way are counted", async () => {
   const { partyMembers, settlementTripsUnderWay } = await import("../scripts/ride.mjs");
   const trips = { g1: { id: "t1", phase: "travelling" }, g2: { id: "t2", phase: "complete" } };

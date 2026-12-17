@@ -3,6 +3,12 @@
 Shared between Claude Code and Codex. Newest entry at the top.
 Read this before you edit. Add an entry before you start, and update it when you finish.
 
+## 2026-12-17 16:00 | Claude | done
+Task: 4.10.1 hotfix. 4.10.0 broke Board in KG Cities and KG Realms worlds: board-dialog read getFlag("kg-cities") and getFlag("kg-realms") on every member, and Foundry throws for an inactive scope.
+Files: scripts/ride.mjs (isVehicle), scripts/board-dialog.mjs, tests/party-rides.test.mjs, module.json, package.json, WORKLOG.md, dist/
+Result: isVehicle uses only the active module's rule and reads flags without getFlag. Test actors throw like Foundry, run as both worlds; the test fails on 4.10.0, passes now. npm test: 93 pass. Built dist/kg-transit v4.10.1.zip. Pushed release-4.9.0 to main, GitHub release v4.10.1 (latest).
+Left: Untested in Foundry.
+
 ## 2026-12-17 15:30 | Claude | done
 Task: Release 4.10.0.
 Files: WORKLOG.md

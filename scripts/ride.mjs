@@ -35,6 +35,17 @@ export function partyMembers(group) {
 }
 
 /**
+ * A party's vehicle (it stays parked; people ride), by the active party module's own rule only.
+ * Never getFlag on another module: Foundry throws for a scope that is not active (4.10.0 did, and
+ * boarding failed in both KG Cities and KG Realms worlds). KG Cities marks vehicles with its flag;
+ * KG Realms has no such flag, only the actor type.
+ */
+export function isVehicle(actor) {
+  if (actor?.type === "vehicle") return true;
+  return !!globalThis.game?.modules?.get?.("kg-cities")?.active && !!actor?.flags?.["kg-cities"]?.vehicle?.vehicle;
+}
+
+/**
  * KG Realms settlement trips under way (boarding, travelling, paused or stopping). They run the
  * world clock and move party tokens, so a train does not board meanwhile.
  */

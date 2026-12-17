@@ -1,7 +1,7 @@
 import { MODULE_ID, SETTINGS, formatClock, formatDuration, kmPerPixel, sceneNetwork, setting, stationPositions, worldDwell, worldTheme } from "./config.mjs";
 import { fareValue, formatMoney, pay, walletValue } from "./fare.mjs";
 import { findTrip, linesAt, stationOf } from "./network.mjs";
-import { partyMembers, partyRides, settlementTripsUnderWay } from "./ride.mjs";
+import { isVehicle, partyMembers, partyRides, settlementTripsUnderWay } from "./ride.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -92,7 +92,7 @@ export class BoardDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!token) return false;
     const members = partyMembers(token.actor);
     // People ride; a party's vehicles stay where they are parked.
-    this.candidates = members.filter((a) => a.type !== "group" && a.type !== "vehicle" && !a.getFlag?.("kg-cities", "vehicle")?.vehicle && !a.getFlag?.("kg-realms", "vehicle")?.vehicle);
+    this.candidates = members.filter((a) => a.type !== "group" && !isVehicle(a));
     this.party = token.actor;
     this.partyName = token.name;
     this.tokenIds = [token.id];
