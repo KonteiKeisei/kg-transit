@@ -17,10 +17,31 @@ const MAX_LEAD = COMMIT_EVERY + 1;
 const ease = (p) => (p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2);
 
 /**
- * KG Cities is running: several parties can ride at once, each its own ride (party rides).
- * Without it, KG Transit runs one ride at a time, as it always has.
+ * A party module is running: several parties can ride at once, each its own ride (party rides).
+ * KG Cities, or KG Realms (4.10: it took over KG Cities' parties and settlement travel). Without
+ * either, KG Transit runs one ride at a time, as it always has.
  */
-export const partyRides = () => !!globalThis.game?.modules?.get?.("kg-cities")?.active;
+export const PARTY_HOSTS = ["kg-realms", "kg-cities"];
+export const partyHost = () => PARTY_HOSTS.map((id) => globalThis.game?.modules?.get?.(id)).find((m) => m?.active) ?? null;
+export const partyRides = () => !!partyHost();
+
+/** A party's people (dnd5e group members), as the party module counts them when it can. */
+export function partyMembers(group) {
+  const host = partyHost()?.api?.parties?.members;
+  if (typeof host === "function") return host(group) ?? [];
+  return Array.from(group?.system?.members ?? []).map((m) => m?.actor ?? m)
+    .map((a) => (typeof a === "string" ? globalThis.game?.actors?.get?.(a.replace(/^Actor\./, "")) : a))
+    .filter((a) => a?.id);
+}
+
+/**
+ * KG Realms settlement trips under way (boarding, travelling, paused or stopping). They run the
+ * world clock and move party tokens, so a train does not board meanwhile.
+ */
+export function settlementTripsUnderWay() {
+  const status = globalThis.game?.modules?.get?.("kg-realms")?.active ? globalThis.game.modules.get("kg-realms").api?.settlementTransit?.status?.() : null;
+  return Object.values(status?.trips ?? {}).filter((r) => r?.id && ["boarding", "travelling", "paused", "stopping"].includes(r.phase)).length;
+}
 
 /**
  * Rides live in world settings, so every client (including ones that join or reload mid-ride)

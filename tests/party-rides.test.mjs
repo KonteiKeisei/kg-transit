@@ -36,8 +36,8 @@ test("the train for a trip: the stations nearest each end, on a line that joins 
   assert.equal(planTrain({ grid: scene.grid, getFlag: () => null }, { x: 0, y: 0 }, { x: 10, y: 10 }), null);
 });
 
-/** A world with KG Cities active, two party tokens on a scene, and stored settings. */
-function world({ cities = true } = {}) {
+/** A world with KG Cities (or KG Realms: host) active, two party tokens on a scene, and stored settings. */
+function world({ cities = true, host = "kg-cities", api = undefined } = {}) {
   const store = { activeRide: {}, activeRides: {} };
   const updates = [];
   const tokens = new Map([
@@ -54,7 +54,7 @@ function world({ cities = true } = {}) {
   globalThis.Hooks = { on() {}, callAll() {} };
   globalThis.ChatMessage = { create: async () => {} };
   globalThis.game = {
-    modules: { get: (id) => (id === "kg-cities" && cities ? { active: true } : null) },
+    modules: { get: (id) => (id === host && cities ? { active: true, api } : null) },
     user: { id: "gm", isGM: true }, users: Object.assign([], { activeGM: { isSelf: true } }),
     actors: { get: () => null },
     paused: false, scenes: { get: () => scene },
@@ -162,4 +162,47 @@ test("a party boards as a party: its members ride, a party of one as that one, a
   // A party already riding cannot board again.
   const busy = new BoardDialog({ originId: "a", layer: {}, ride: { partyRide: () => ({ id: "x" }) } });
   assert.equal(busy.alreadyRiding, true);
+});
+
+test("with KG Realms (no KG Cities), the party token at a station boards as a party, its members riding", () => {
+  // 4.9.3: party rides keyed on KG Cities only. With KG Realms the Board window looked for
+  // characters with their own tokens, found none (they ride inside the party token), and said
+  // "No player-owned characters have tokens on this scene".
+  const person = (id) => ({ id, name: id, type: "character", hasPlayerOwner: true, system: { currency: {} }, getFlag: () => null });
+  const mira = person("mira"), oskar = person("oskar");
+  const gambits = { id: "g1", type: "group", system: { members: [{ actor: mira }, { actor: oskar }], currency: {} } };
+  const realms = { parties: { members: (group) => (group === gambits ? [mira, oskar] : []) }, settlementTransit: { status: () => ({ schema: 2, trips: {} }) } };
+  world({ host: "kg-realms", api: realms });
+  assert.equal(partyRides(), true, "KG Realms turns on party rides");
+  const tokens = [{ id: "gambits-token", name: "The Gambits", actor: gambits, center: { x: 600, y: 400 } }];
+  game.actors = [mira, oskar, gambits];
+  globalThis.canvas = { scene: { grid: { size: 100 }, tokens: [], getFlag: () => DEMO }, tokens: { placeables: tokens, controlled: [], get: (id) => tokens.find((t) => t.id === id) } };
+  const dialog = new BoardDialog({ originId: "a", layer: {}, ride: { partyRide: () => null } });
+  assert.deepEqual([...dialog.selected].sort(), ["mira", "oskar"]);
+  assert.deepEqual(dialog.tokenIds, ["gambits-token"]);
+  assert.equal(dialog.party, gambits);
+});
+
+test("member references stored as ids still resolve, and KG Realms trips under way are counted", async () => {
+  const { partyMembers, settlementTripsUnderWay } = await import("../scripts/ride.mjs");
+  const trips = { g1: { id: "t1", phase: "travelling" }, g2: { id: "t2", phase: "complete" } };
+  world({ host: "kg-realms", api: { settlementTransit: { status: () => ({ schema: 2, trips }) } } });
+  const dot = { id: "dot", type: "character" };
+  game.actors = Object.assign([dot], { get: (id) => (id === "dot" ? dot : null) });
+  assert.deepEqual(partyMembers({ type: "group", system: { members: ["Actor.dot", { actor: dot }, null] } }).map((a) => a.id), ["dot", "dot"]);
+  assert.equal(settlementTripsUnderWay(), 1, "only the trip still under way");
+  trips.g1.phase = "stopped";
+  assert.equal(settlementTripsUnderWay(), 0);
+});
+
+test("stations(scene): the placed stations with their lines, none when transit is off", async () => {
+  const { stations } = await import("../scripts/party-handoff.mjs");
+  const on = { getFlag: (m, k) => (k === "enabled" ? true : DEMO) };
+  const list = stations(on);
+  assert.ok(list.length > 2);
+  const central = list.find((s) => s.lines.length > 1);
+  assert.ok(central, "a transfer station lists every line through it");
+  for (const s of list) assert.ok(Number.isFinite(s.x) && Number.isFinite(s.y) && s.name);
+  assert.deepEqual(list.map((s) => s.name), [...list.map((s) => s.name)].sort((a, b) => a.localeCompare(b)));
+  assert.deepEqual(stations({ getFlag: () => null }), []);
 });

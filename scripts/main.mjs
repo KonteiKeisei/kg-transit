@@ -8,7 +8,7 @@ import { FLAGS, MODULE_ID, SETTINGS, cornerSpot, saveNetwork, sceneEnabled } fro
 import { starterNetwork } from "./demo-network.mjs";
 import { NetworkEditor } from "./editor.mjs";
 import { RideController, partyRides } from "./ride.mjs";
-import { installHandoff, openBoard, planTrain, stationAt } from "./party-handoff.mjs";
+import { installHandoff, openBoard, planTrain, stationAt, stations } from "./party-handoff.mjs";
 import { StationLayer } from "./station-layer.mjs";
 import { DEFAULT_THEME, THEMES } from "./themes.mjs";
 
@@ -124,6 +124,8 @@ Hooks.once("ready", () => {
     // at, and the Board window for a party with its destination chosen (the GM in charge).
     planTrain: (scene, from, to) => (partyRides() ? planTrain(scene, from, to) : null),
     stationAt: (scene, point) => stationAt(scene, point),
+    /** The scene's placed stations with their lines (4.10, for KG Realms' settlement travel). */
+    stations: (scene = canvas.scene) => stations(scene),
     board: ({ scene = canvas.scene, originId, partyTokenId, destinationId } = {}) => partyRides() && openBoard({ layer, ride, scene, originId, partyTokenId, destinationId }),
     /** A ride or a flight is moving the world's clock (KG Cities' trips follow it meanwhile). */
     drivingClock: () => ride.rides.size > 0 || !!flights.flight,

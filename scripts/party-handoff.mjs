@@ -1,5 +1,7 @@
-// With KG Cities (party rides): how a party's travel in the city meets the trains. Nothing here
-// runs without KG Cities.
+// With KG Realms or KG Cities (party rides): how a party's travel in the city meets the trains.
+// Nothing here runs without one of them, except stations(), which only reads the scene.
+//  - stations: the scene's stations, which KG Realms' settlement travel offers as places to go;
+//    on arriving at one it opens the Board window (api.board) for that party.
 //  - A party that arrives at a station (a walk, a cab, its own vehicles, a teleport) gets the
 //    Board window there, for the GM, with that party chosen.
 //  - planTrain: the best stations to walk to and from for a trip across the map, for KG Cities'
@@ -52,6 +54,19 @@ export function planTrain(scene, from, to) {
     legs: trip.legs.map((leg) => ({ label: leg.label, color: trip.lines[leg.line].color })),
     fare: fareValue(net.fare)
   };
+}
+
+/**
+ * The scene's placed stations, for a party module's travel window to offer as places (KG Realms):
+ * [{ id, name, x, y, lines: [{ id, name, color }] }], by name. None when transit is off here.
+ */
+export function stations(scene) {
+  if (!scene || !sceneEnabled(scene)) return [];
+  const net = sceneNetwork(scene), at = stationPositions(net);
+  return net.stations.filter((s) => at[s.id]).map((s) => ({
+    id: s.id, name: s.name || "Station", x: at[s.id].x, y: at[s.id].y,
+    lines: net.lines.filter((l) => l.stops.includes(s.id)).map((l) => ({ id: l.id, name: l.name, color: l.color }))
+  })).sort((a, b) => a.name.localeCompare(b.name));
 }
 
 /** The station a point stands at (within reach, in scene pixels: four grid spaces by default), or null. */

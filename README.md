@@ -214,6 +214,8 @@ The network's settings are summed up in one line near the top of the editor (nam
 6. Choose who sees the ride: **Riders only** (other players get a small banner) or **Everyone**.
 7. Click **Board**. A chat card records the trip and fares, and the game unpauses.
 
+**With KG Realms** (4.10): each party rides as a party, as with KG Cities. Select the party token (or have it stand at the station) and double-click the station: its members are the riders, the party token rides the line, and several parties can ride at once. KG Realms' settlement travel lists the stations among its places: send the party to one and the Board window opens when it arrives. A train does not board while a settlement trip is under way, and settlement travel waits for a ride to end.
+
 ## 11. During a ride
 
 - **Time runs in real time**: one game second per real second. Pausing the game pauses the train, the clock and the token. If you move time forward yourself, the train jumps ahead to match.

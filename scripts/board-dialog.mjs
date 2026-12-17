@@ -1,16 +1,12 @@
 import { MODULE_ID, SETTINGS, formatClock, formatDuration, kmPerPixel, sceneNetwork, setting, stationPositions, worldDwell, worldTheme } from "./config.mjs";
 import { fareValue, formatMoney, pay, walletValue } from "./fare.mjs";
 import { findTrip, linesAt, stationOf } from "./network.mjs";
-import { partyRides } from "./ride.mjs";
+import { partyMembers, partyRides, settlementTripsUnderWay } from "./ride.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 /** Tokens within this many grid spaces of the station count as "here". */
 const NEAR_GRID = 4;
-
-function partyMembers(group) {
-  return Array.from(group?.system?.members ?? []).map((m) => m.actor ?? m).filter((a) => a?.id);
-}
 
 /**
  * Opened by double-clicking a station. The GM picks riders and a destination, sees the
@@ -81,7 +77,7 @@ export class BoardDialog extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /**
-   * With KG Cities, a party rides as a party: the selected party token, else the party token
+   * With KG Realms or KG Cities, a party rides as a party: the selected party token, else the party token
    * nearest the station within reach. Its members are the riders (a party of one rides as that
    * one), its purse can pay, its token is what moves along the line. False when there is none
    * here (then the riders are found as without KG Cities).
@@ -94,10 +90,9 @@ export class BoardDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     const named = this.wantParty ? canvas.tokens.get(this.wantParty) : null;
     const token = (named && isParty(named) ? named : null) ?? (selected.length === 1 ? selected[0] : nearest[0]);
     if (!token) return false;
-    const cities = game.modules.get("kg-cities")?.api;
-    const members = cities?.parties?.members?.(token.actor) ?? partyMembers(token.actor);
+    const members = partyMembers(token.actor);
     // People ride; a party's vehicles stay where they are parked.
-    this.candidates = members.filter((a) => a.type !== "group" && a.type !== "vehicle" && !a.getFlag?.("kg-cities", "vehicle")?.vehicle);
+    this.candidates = members.filter((a) => a.type !== "group" && a.type !== "vehicle" && !a.getFlag?.("kg-cities", "vehicle")?.vehicle && !a.getFlag?.("kg-realms", "vehicle")?.vehicle);
     this.party = token.actor;
     this.partyName = token.name;
     this.tokenIds = [token.id];
@@ -203,6 +198,8 @@ export class BoardDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!trip) return;
     const riders = this.candidates.filter((a) => this.selected.has(a.id));
     if (!riders.length) return;
+    // KG Realms settlement trips run the world clock and move party tokens: one at a time.
+    if (settlementTripsUnderWay()) return ui.notifications.warn("A settlement trip is under way. Finish or stop it before boarding the train.");
 
     const fare = fareValue(this.net.fare);
     const payers = riders.filter((a) => !this.waived.has(a.id));
