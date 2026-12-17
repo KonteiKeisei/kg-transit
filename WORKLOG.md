@@ -3,6 +3,12 @@
 Shared between Claude Code and Codex. Newest entry at the top.
 Read this before you edit. Add an entry before you start, and update it when you finish.
 
+## 2026-12-17 17:00 | Claude | done
+Task: 4.10.3. The driving GM's camera stayed on the token after a ride (the ride left its list before the save, so #show never ended the camera; exposed by 4.10.2 selecting the token). Without KG Cities, a riding party's token stays selected for its players who own it, released at the end.
+Files: scripts/ride.mjs (#show, holdSelection), scripts/follow.mjs (start once), scripts/main.mjs (canvasReady), tests/party-rides.test.mjs, module.json, package.json, WORKLOG.md, dist/
+Result: npm test: 97 pass. Built dist/kg-transit v4.10.3.zip, pushed release-4.9.0 to main, GitHub release v4.10.3 (latest).
+Left: Untested in Foundry. Players need Owner on the group actor for the selection (the user is granting it).
+
 ## 2026-12-17 16:30 | Claude | done
 Task: 4.10.2. Without KG Cities: the GM's ride window no longer closes with nothing selected (KG Cities' follow-the-selection rule now only with KG Cities), the boarded party's token is selected; prices show in coins, dollars only with KG Cities.
 Files: scripts/ride.mjs (followsSelection), scripts/board-dialog.mjs, scripts/fare.mjs (showsDollars, coinText), scripts/editor.mjs, scripts/main.mjs (dollarRate hint), tests/fare.test.mjs, tests/party-rides.test.mjs, module.json, package.json, WORKLOG.md, dist/

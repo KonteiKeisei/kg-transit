@@ -164,6 +164,8 @@ async function openEditor(scene = canvas.scene) {
 
 Hooks.on("canvasReady", async () => {
   layer.draw();
+  // A riding party's token stays selected for its players (4.10.3): on this scene too.
+  ride.holdSelection();
   // A city scene seen for the first time gets its city's network (and draws again with it).
   if (await autoSetupCity(canvas.scene)) layer.draw();
   // A city network from before its lines followed the track gets traced, once.

@@ -149,6 +149,7 @@ export class RideController {
     if (this.rides.size) this.bounce.start();
     else this.bounce.stop();
     this.#watchSelection(this.rides.size > 0);
+    this.holdSelection();
     if (this.rides.size && this.isDriver) this.#startDriving();
     else this.#stopDriving();
   }
@@ -206,6 +207,30 @@ export class RideController {
     else if (!on && this.watchTimer) { clearInterval(this.watchTimer); this.watchTimer = null; }
   }
 
+  /**
+   * Without KG Cities (4.10.3): a player in a riding party (owning one of its riders) keeps the
+   * party token selected while it rides, if they own the token. Selected again if they click
+   * away; released when the ride ends. Not the GM (they pick rides from the tabs), and not with
+   * KG Cities, whose street view follows the selection.
+   */
+  #heldTokens() {
+    const scene = globalThis.canvas?.scene;
+    if (game.user.isGM || !scene || !partyRides() || followsSelection()) return [];
+    const mine = (r) => (r.riders ?? []).some((x) => game.actors?.get?.(x.id)?.testUserPermission?.(game.user, "OWNER"));
+    return [...this.rides.values()].filter((r) => r.sceneId === scene.id && r.partyTokenId && mine(r))
+      .map((r) => globalThis.canvas.tokens?.get?.(r.partyTokenId)).filter((t) => t?.isOwner);
+  }
+
+  holdSelection() {
+    const tokens = this.#heldTokens();
+    for (const t of tokens) if (!t.controlled) t.control({ releaseOthers: false });
+    for (const id of this.held ?? []) if (!tokens.some((t) => t.id === id)) globalThis.canvas?.tokens?.get?.(id)?.release?.();
+    this.held = tokens.map((t) => t.id);
+    const on = tokens.length > 0;
+    if (on && !this.holdTimer) this.holdTimer = setInterval(() => this.holdSelection(), 500);
+    else if (!on && this.holdTimer) { clearInterval(this.holdTimer); this.holdTimer = null; }
+  }
+
   /** Show another ride in this client's window (the GM's tabs; a player stays on their own). */
   focus(id) {
     if (!game.user.isGM || !this.rides.has(id) || id === this.focusId) return;
@@ -220,9 +245,12 @@ export class RideController {
   /** The window and the camera follow the focused ride. */
   #show(before) {
     const ride = this.ride;
-    if (ride && ride.id !== before?.id) this.camera.start(ride);
+    // By what the camera follows, not by `before`: the driving GM drops a finished ride from
+    // its list before saving, so `before` was already empty and the camera never let go (4.10.3).
+    const following = this.camera.ride ?? before;
+    if (ride && ride.id !== following?.id) this.camera.start(ride);
     else if (ride) this.camera.ride = ride;
-    else if (before) this.camera.end();
+    else if (following) this.camera.end();
     this.overlay.sync(ride);
   }
 

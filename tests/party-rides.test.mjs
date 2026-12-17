@@ -157,6 +157,60 @@ test("with KG Realms the GM's ride window stays open without a selection, and fo
   assert.equal(controller.ride.id, duo.id, "deselecting keeps it in view");
 });
 
+test("the driving GM's camera lets go when the ride ends", async () => {
+  // 4.10.2: the GM who runs the rides drops a finished ride before saving, so the camera was
+  // never told and stayed on the token (4.10.3).
+  for (const host of ["kg-cities", "kg-realms"]) {
+    const { controller, store } = world({ host });
+    let ended = 0;
+    controller.camera = { ride: null, start(r) { this.ride = r; }, end() { ended++; this.ride = null; } };
+    globalThis.setInterval = () => 1;
+    const token = { id: "crew", controlled: true, document: { id: "crew" } };
+    globalThis.canvas = { scene: { id: "city" }, tokens: { controlled: [token], get: () => token } };
+    controller.init();
+    await board(controller, "crew", trip("a", "d"));
+    assert.ok(controller.camera.ride, host);
+    const id = controller.partyRide("crew").id;
+    controller.rides.delete(id);
+    await game.settings.set("kg-transit", "activeRides", {});
+    assert.equal(ended, 1, `${host}: the camera ended`);
+    assert.equal(controller.camera.ride, null);
+    assert.deepEqual(store.activeRides, {});
+  }
+});
+
+test("without KG Cities a riding party's token stays selected for its players who own it, and is let go at the end", async () => {
+  for (const host of ["kg-realms", "kg-cities"]) {
+    const { controller } = world({ host });
+    globalThis.setInterval = () => 1; globalThis.clearInterval = () => {};
+    const token = { id: "crew", isOwner: true, controlled: false, document: { id: "crew" }, control() { this.controlled = true; this.controls++; }, release() { this.controlled = false; this.releases++; }, controls: 0, releases: 0 };
+    globalThis.canvas = { scene: { id: "city" }, tokens: { controlled: [], get: (id) => (id === "crew" ? token : null) } };
+    controller.init();
+    await board(controller, "crew", trip("a", "d"));
+    // The players' client: one of the riders is theirs.
+    game.user = { id: "p1", isGM: false };
+    game.actors = { get: (id) => (id === "crew" ? { testUserPermission: (u, level) => u.id === "p1" && level === "OWNER" } : null) };
+    controller.sync();
+    if (host === "kg-cities") { assert.equal(token.controls, 0, "KG Cities: the selection is left alone"); continue; }
+    assert.equal(token.controlled, true, "selected for the player");
+    token.controlled = false;
+    controller.holdSelection();
+    assert.equal(token.controlled, true, "selected again after clicking away");
+    // A player who owns no rider, or not the token, is left alone.
+    token.controlled = false;
+    game.actors = { get: () => ({ testUserPermission: () => false }) };
+    controller.holdSelection();
+    assert.equal(token.controlled, false);
+    // The ride ends: released.
+    game.actors = { get: (id) => (id === "crew" ? { testUserPermission: (u, level) => level === "OWNER" } : null) };
+    controller.holdSelection();
+    assert.equal(token.controlled, true);
+    controller.rides.clear();
+    controller.holdSelection();
+    assert.equal(token.controlled, false, "released when the ride is over");
+  }
+});
+
 test("a party boards as a party: its members ride, a party of one as that one, a vehicle stays", async () => {
   world();
   const person = (id, extra = {}) => ({ id, name: id, type: "character", hasPlayerOwner: true, system: { currency: {} }, getFlag: () => null, ...extra });

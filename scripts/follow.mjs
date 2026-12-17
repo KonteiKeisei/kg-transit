@@ -187,6 +187,8 @@ export class CameraFollow {
 
   start(ride) {
     this.ride = ride;
+    // Once: switching rides used to add the follower again each time.
+    canvas.app?.ticker.remove(this.ticker);
     canvas.app?.ticker.add(this.ticker);
   }
 
