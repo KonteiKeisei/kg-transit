@@ -3,6 +3,12 @@
 Shared between Claude Code and Codex. Newest entry at the top.
 Read this before you edit. Add an entry before you start, and update it when you finish.
 
+## 2026-12-17 16:30 | Claude | done
+Task: 4.10.2. Without KG Cities: the GM's ride window no longer closes with nothing selected (KG Cities' follow-the-selection rule now only with KG Cities), the boarded party's token is selected; prices show in coins, dollars only with KG Cities.
+Files: scripts/ride.mjs (followsSelection), scripts/board-dialog.mjs, scripts/fare.mjs (showsDollars, coinText), scripts/editor.mjs, scripts/main.mjs (dollarRate hint), tests/fare.test.mjs, tests/party-rides.test.mjs, module.json, package.json, WORKLOG.md, dist/
+Result: npm test: 95 pass. KG Cities behaviour unchanged (its tests unchanged and passing). Built dist/kg-transit v4.10.2.zip, pushed release-4.9.0 to main, GitHub release v4.10.2 (latest).
+Left: Untested in Foundry.
+
 ## 2026-12-17 16:00 | Claude | done
 Task: 4.10.1 hotfix. 4.10.0 broke Board in KG Cities and KG Realms worlds: board-dialog read getFlag("kg-cities") and getFlag("kg-realms") on every member, and Foundry throws for an inactive scope.
 Files: scripts/ride.mjs (isVehicle), scripts/board-dialog.mjs, tests/party-rides.test.mjs, module.json, package.json, WORKLOG.md, dist/

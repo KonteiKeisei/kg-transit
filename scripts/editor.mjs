@@ -2,7 +2,7 @@ import { CARS, DEFAULT_SCENERY, KINDS, PLATFORMS, SCENERY, SUGGESTED_COLORS, isT
 import { presetLabel } from "./cities.mjs";
 import { applyCityPreset, cityPreset, sceneCity, traceCityTracks } from "./city-setup.mjs";
 import { FLAGS, MODULE_ID, escapeHtml, kmPerPixel, saveNetwork, sceneNetwork, worldDwell, worldTheme } from "./config.mjs";
-import { COINS, fareValue, formatMoney } from "./fare.mjs";
+import { COINS, fareValue, formatMoney, showsDollars } from "./fare.mjs";
 import { dwellSeconds, dwellValue, isPlaced, linesAt, newId, normalize, runSeconds } from "./network.mjs";
 import { segmentNodes } from "./route-path.mjs";
 import { THEMES, isTheme, pickTheme, themeChoices } from "./themes.mjs";
@@ -167,7 +167,7 @@ export class NetworkEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       partyLabel: party?.name ?? "none",
       partyTokens,
       partyMissing: !!net.partyTokenId && !party,
-      coins: COINS.map((c) => ({ key: c.key, label: `${c.label} (${formatMoney(c.value)})`, selected: c.key === net.fare.coin })),
+      coins: COINS.map((c) => ({ key: c.key, label: showsDollars() ? `${c.label} (${formatMoney(c.value)})` : c.label, selected: c.key === net.fare.coin })),
       // The master theme picker: the world default, or one theme for this whole scene.
       sceneThemes: [
         { key: "", label: "World default", hint: `${THEMES[world].label}, from the module settings`, glyph: "fa-globe", active: !isTheme(net.theme) },

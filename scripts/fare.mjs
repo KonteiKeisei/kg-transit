@@ -1,7 +1,7 @@
-// Fares in dnd5e coins. Pure apart from reading the dollar rate setting (with a default).
+// Fares in dnd5e coins. Pure apart from reading the dollar rate setting and whether KG Cities runs.
 // Values in copper: pp 1000, gp 100, ep 50, sp 10, cp 1 (the standard dnd5e rates). Money is paid
-// in coins (the sheets keep coins) but always SHOWN in the period's dollars, at the world's
-// copper per dollar (1000 by default: $1 is a platinum piece).
+// in coins (the sheets keep coins). With KG Cities it is SHOWN in the period's dollars, at the
+// world's copper per dollar (1000 by default: $1 is a platinum piece); otherwise in coins.
 
 export const COINS = [
   { key: "pp", value: 1000, label: "pp" },
@@ -27,11 +27,35 @@ export function dollarRate() {
   try { return Number(globalThis.game?.settings?.get?.("kg-transit", "dollarRate")) || 1000; } catch { return 1000; }
 }
 
-/** An amount in copper as dollars: "$4.98". `free` (a fare of nothing) says "free" instead of "$0.00". */
-export function formatMoney(copper, { rate = dollarRate(), free = false } = {}) {
+/**
+ * Prices are shown in dollars only with KG Cities (its US city scenes, 1980s or today). Otherwise
+ * (KG Realms, or KG Transit on its own) in the coins themselves (4.10.2).
+ */
+export const showsDollars = () => !!globalThis.game?.modules?.get?.("kg-cities")?.active;
+
+/** An amount in coins, largest first, as KG Realms writes it: "71 pp 4 gp 2 sp". */
+export function coinText(copper) {
+  let left = Math.max(0, Math.round(copper));
+  if (!left) return "0 cp";
+  const parts = [];
+  for (const coin of COINS) {
+    if (coin.key === "ep") continue;
+    const n = Math.floor(left / coin.value);
+    if (n) parts.push(`${n.toLocaleString("en-US")} ${coin.label}`);
+    left -= n * coin.value;
+  }
+  return parts.join(" ");
+}
+
+/**
+ * An amount in copper as dollars ("$4.98", with KG Cities) or coins ("4 pp 9 gp 8 sp"). `free`
+ * (a fare of nothing) says "free" instead of nothing.
+ */
+export function formatMoney(copper, { rate = dollarRate(), free = false, dollars = showsDollars() } = {}) {
   if (!copper && free) return "free";
-  const dollars = Math.max(0, copper) / rate;
-  return `$${dollars.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  if (!dollars) return coinText(copper);
+  const amount = Math.max(0, copper) / rate;
+  return `$${amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 /** Fewest coins making `copper` exactly (these denominations are canonical, so greedy is optimal). */

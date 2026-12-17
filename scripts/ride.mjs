@@ -24,6 +24,8 @@ const ease = (p) => (p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2);
 export const PARTY_HOSTS = ["kg-realms", "kg-cities"];
 export const partyHost = () => PARTY_HOSTS.map((id) => globalThis.game?.modules?.get?.(id)).find((m) => m?.active) ?? null;
 export const partyRides = () => !!partyHost();
+/** KG Cities' rule: the GM's ride window follows the selected party token, and closes without one. */
+export const followsSelection = () => !!globalThis.game?.modules?.get?.("kg-cities")?.active;
 
 /** A party's people (dnd5e group members), as the party module counts them when it can. */
 export function partyMembers(group) {
@@ -160,8 +162,13 @@ export class RideController {
   }
 
   #defaultFocus() {
-    // With KG Cities, the GM sees the ride of the party token they have selected, or none.
-    if (game.user.isGM && partyRides()) return this.#selectedRide()?.id ?? null;
+    // With KG Cities, the GM sees the ride of the party token they have selected, or none (KG
+    // Cities shows its street view instead). Elsewhere (KG Realms) the selected party's ride
+    // first, but never none: there is no other view of the ride (4.10.2).
+    if (game.user.isGM && partyRides()) {
+      const selected = this.#selectedRide()?.id ?? null;
+      if (selected || followsSelection()) return selected;
+    }
     const mine = [...this.rides.values()].find((r) => r.viewers?.includes(game.user.id));
     return mine?.id ?? this.watchable()[0]?.id ?? this.rides.keys().next().value ?? null;
   }
@@ -186,6 +193,8 @@ export class RideController {
     if (!game.user.isGM || !partyRides()) return;
     const id = this.#selectedRide()?.id ?? null;
     if (id === this.focusId) return;
+    // Without KG Cities, selecting something else (or nothing) keeps the ride in view.
+    if (!id && !followsSelection() && this.rides.has(this.focusId)) return;
     const before = this.ride;
     this.focusId = id;
     this.#show(before);

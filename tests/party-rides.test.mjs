@@ -136,6 +136,27 @@ test("the GM sees the ride of the party token they have selected, and none with 
   assert.equal(controller.watchable().length, 2, "the GM may still watch every ride from the tabs");
 });
 
+test("with KG Realms the GM's ride window stays open without a selection, and follows a riding party picked", async () => {
+  // 4.10.0/4.10.1 used KG Cities' rule everywhere: nothing selected, no window. KG Realms has no
+  // street view to show instead, so the GM saw no ride at all (4.10.2).
+  const { controller } = world({ host: "kg-realms" });
+  globalThis.setInterval = () => 1;
+  globalThis.canvas = { tokens: { controlled: [] } };
+  controller.init();
+  await board(controller, "crew", trip("a", "d"));
+  assert.ok(controller.ride, "a ride shows with nothing selected");
+  const crew = controller.partyRide("crew");
+  await board(controller, "duo", trip("a", "b"));
+  const duo = controller.partyRide("duo");
+  assert.equal(controller.ride.id, crew.id, "a second boarding does not take the window away");
+  canvas.tokens.controlled = [{ document: { id: "duo" } }];
+  controller.followSelection();
+  assert.equal(controller.ride.id, duo.id, "selecting a riding party shows its ride");
+  canvas.tokens.controlled = [];
+  controller.followSelection();
+  assert.equal(controller.ride.id, duo.id, "deselecting keeps it in view");
+});
+
 test("a party boards as a party: its members ride, a party of one as that one, a vehicle stays", async () => {
   world();
   const person = (id, extra = {}) => ({ id, name: id, type: "character", hasPlayerOwner: true, system: { currency: {} }, getFlag: () => null, ...extra });

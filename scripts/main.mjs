@@ -83,7 +83,7 @@ Hooks.once("init", () => {
 
   register(SETTINGS.dollarRate, {
     name: "Money: copper per dollar",
-    hint: "Every price, fare and purse is shown in dollars. Payments still come out of the sheets' coins at this rate. 1000 makes a dollar one platinum piece; a coast-to-coast coach ticket of 1986 ($321) is then 321 pp.",
+    hint: "With KG Cities only (without it, prices show in coins): every price, fare and purse is shown in dollars. Payments still come out of the sheets' coins at this rate. 1000 makes a dollar one platinum piece; a coast-to-coast coach ticket of 1986 ($321) is then 321 pp.",
     scope: "world", config: true, type: Number, default: 1000, range: { min: 10, max: 10000, step: 10 }
   });
   register(SETTINGS.liveryFolder, {

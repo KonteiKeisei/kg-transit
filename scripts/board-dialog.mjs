@@ -1,7 +1,7 @@
 import { MODULE_ID, SETTINGS, formatClock, formatDuration, kmPerPixel, sceneNetwork, setting, stationPositions, worldDwell, worldTheme } from "./config.mjs";
 import { fareValue, formatMoney, pay, walletValue } from "./fare.mjs";
 import { findTrip, linesAt, stationOf } from "./network.mjs";
-import { isVehicle, partyMembers, partyRides, settlementTripsUnderWay } from "./ride.mjs";
+import { followsSelection, isVehicle, partyMembers, partyRides, settlementTripsUnderWay } from "./ride.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -234,5 +234,11 @@ export class BoardDialog extends HandlebarsApplicationMixin(ApplicationV2) {
       partyTokenId: this.partyTokenId,
       label: this.partyName ?? null
     });
+    // Without KG Cities (4.10.2): the boarded party's token is selected, so the GM's ride window
+    // shows that ride straight away (boarding from a station leaves nothing selected).
+    if (partyRides() && !followsSelection() && this.partyTokenId) {
+      const token = canvas.tokens?.get(this.partyTokenId);
+      if (token) { token.control({ releaseOthers: true }); this.ride.picked?.(this.partyTokenId); this.ride.followSelection?.(); }
+    }
   }
 }
