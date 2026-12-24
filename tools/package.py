@@ -22,9 +22,25 @@ manifest = json.loads((ROOT / "module.json").read_text(encoding="utf-8"))
 module_id = manifest["id"]
 version = manifest["version"]
 
+
+def release_notes(text):
+    """This version's notes from CHANGELOG.md. 3DS:ATLAS shows them after an update."""
+    lines = text.splitlines()
+    start = next((i for i, l in enumerate(lines) if l.startswith("## ") and l[3:].split()[:1] == [version]), None)
+    if start is None:
+        return ""
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+    return "\n".join(lines[start + 1:end]).strip()
+
+
+notes = release_notes((ROOT / "CHANGELOG.md").read_text(encoding="utf-8"))
+if not notes:
+    sys.exit(f"CHANGELOG.md has no entry for {version}.")
+
 INCLUDE = [
     "module.json",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE",
     "DATA-LICENSE.md",
     "CREDITS.md",
@@ -61,6 +77,7 @@ if out.exists() and "--force" not in sys.argv:
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     for path in files:
         z.write(path, f"{module_id}/{path.relative_to(ROOT).as_posix()}")
+    z.writestr(f"{module_id}/release_notes.txt", notes + "\n")
 
 print(f"{out}  (version {version})")
 for path in files:

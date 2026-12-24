@@ -218,7 +218,7 @@ Add or edit `NEAR_THEMED[theme][area]` (near row) or `FAR_THEMED[theme][kind]` (
 
 ### Change fares or currency
 
-`fare.mjs` works in copper with the dnd5e rates (pp 1000, gp 100, ep 50, sp 10, cp 1). Other systems: change `COINS` and where actors' coins are read and written (`actor.system.currency` in board-dialog.mjs).
+`fare.mjs` has two coin tables: D&D's rates in copper (pp 1000, gp 100, ep 50, sp 10, cp 1), and US coins when KG Cities is active, in thousandths of a dollar (pp 1000, gp 250, ep 100, sp 50, cp 10). KG Cities' `money.mjs` must match the US one. Other systems: change the tables and where actors' coins are read and written (`actor.system.currency` in board-dialog.mjs).
 
 ## Foundry v13 notes
 

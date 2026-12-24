@@ -2,7 +2,7 @@
 
 Build subway, tram and steam railway lines on any Foundry scene, place their stops on the map, and let your party ride them. A ride runs game time in real time: the party sits in the car while the city, countryside or tunnels stream past the windows, the weather from Calendaria falls outside, and their token travels the line on the map until the train pulls in.
 
-- **Requires:** Foundry VTT v13 and the **Calendaria** module. Fares and party features use the **dnd5e** system (5.3.3).
+- **Requires:** Foundry VTT v14 and the **Calendaria** module. Fares and party features use the **dnd5e** system (5.3.3).
 - **Ships with:** four themes (Modern, Industrial, Fantasy, Future), a subway car and a steam coach interior, 17 kinds of scenery, underground and above-ground platforms, and a sample network to start from.
 - **Real cities:** on a **[KG Cities](https://github.com/KonteiKeisei/kg-cities)** scene, the city's real rail network is set up for you, as it ran in the scene's era (the 1980s or today). See [Real cities](#real-cities-kg-cities).
 - **Sounds that ship with it:** the subway ride loop (used by the city networks), the jet engines and the airport terminal's ambiance. For your own networks you choose the sound for each car in the module settings.
@@ -198,7 +198,7 @@ The network's settings are summed up in one line near the top of the editor (nam
 |---|---|
 | **Name** | The network's name; also who "speaks" the ride messages in chat. |
 | **Badge** | One or two letters shown on every station icon (for example M, U, R). |
-| **Fare** | Amount and coin (cp, sp, ep, gp, pp) per rider per trip, whatever the distance. 0 means free. |
+| **Fare** | Amount and coin (cp, sp, ep, gp, pp) per rider per trip, whatever the distance. 0 means free. With KG Cities the coins are US money: pp is a dollar, gp a quarter, ep a dime, sp a nickel and cp a penny. |
 | **Transfer** | Minutes to change trains at a transfer station. |
 
 | **Sound / Interior** (one row per car type) | Optional. This network's own ride sound and car interior image for that car, overriding the module settings. City networks come with the subway sound filled in. Use the file buttons to browse. |
@@ -210,7 +210,7 @@ The network's settings are summed up in one line near the top of the editor (nam
 2. As GM, **double-click** a station to open **Board**.
 3. **Riders** are ticked for you: the party token's members (if set), or the party and characters standing at the station. Untick anyone staying behind. **Waive** lets someone ride free.
 4. Pick the **destination** from the list (grouped by line), or click its icon on the map. You'll see the route, any changes, the trip length and the arrival time.
-5. If there is a fare (shown in dollars), choose who pays: **each rider** or the **party's funds** (the group actor's coins). The money comes out of the sheets' coins at the **Money: copper per dollar** setting, with change in the fewest coins.
+5. If there is a fare (shown in dollars), choose who pays: **each rider** or the **party's funds** (the group actor's coins). The money comes out of the sheets' coins, with change in the fewest coins. With KG Cities a gold piece is a quarter and a platinum piece a dollar; without it they are D&D's coins.
 6. Choose who sees the ride: **Riders only** (other players get a small banner) or **Everyone**.
 7. Click **Board**. A chat card records the trip and fares, and the game unpauses.
 
@@ -251,7 +251,7 @@ On a **[KG Cities](https://github.com/KonteiKeisei/kg-cities)** scene, the city'
 1. **Who's flying:** tick the travellers, or **Whole party** for every member of the party at once. **Waive** lets someone fly free.
 2. **Destination:** choose a destination city (every other city with an airport), then one of its airports (a city with one airport has it chosen for you). **Checking bags** adds the ticket counter and the baggage carousel.
 3. The flight appears: the airline and aircraft of the day for that route (Eastern, Delta, TWA, Pan Am, United, American, Northwest and others; the 747, DC-10, L-1011, A300 and 767), the distance, and every step curb to curb with its time: through the airport (a metal detector and a walk to the gate in 1986, quicker at small airports), boarding, taxi and takeoff, the flight (the jet stream speeds eastbound flights), taxi in, off the plane, baggage claim.
-4. **Fare:** the average coach fare of the period for that distance, the government's fare level of 1986 (it changed every six months), shown in dollars and paid in coins at the **Money: copper per dollar** setting. Pay from each traveller or the party's funds.
+4. **Fare:** the average coach fare of the period for that distance, the government's fare level of 1986 (it changed every six months), shown in dollars and paid in coins (a platinum piece is a dollar, a gold piece a quarter). Pay from each traveller or the party's funds.
 5. **Encounter on the way** (optional): pick one of your scenes and when it happens: in the departing airport, on the plane before takeoff, during the flight, on the plane after landing, or in the arriving airport.
 6. **Fly.**
 
@@ -289,7 +289,6 @@ Behind the flight, from takeoff, the destination city's scene is found (one of t
 | Steam coach: ride sound | World | The same for the steam coach. |
 | Subway car / Steam coach: interior image | World | Optional replacement interior art. It must be 1672 x 941 px with **transparent windows**, looking down the car at its end door. Empty uses the built-in art. |
 | Plane liveries folder | World | Optional. A folder of your own airline liveries named `<airline>-<plane>.webp` or `.png` (for example `united-dc10.webp`). A flight uses its airline's livery when there is one, otherwise the white plane with its tail in the airline's colour. |
-| Money: copper per dollar | World | Every price, fare and purse is shown in dollars; payments come out of the sheets' coins at this rate. 1000 (the default) makes a dollar one platinum piece. |
 | Ride sound volume | Each player | Volume of the ride sound (and the jet's engines in flight). |
 | Terminal ambiance volume | Each player | The airport terminal heard while a flight is on the ground. 50% by default. |
 | Flights: captain's word at taxi | World | Optional. Your own announcement for the start of taxiing out, any length. Empty uses the built-in one. |

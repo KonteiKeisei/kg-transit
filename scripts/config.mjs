@@ -15,7 +15,6 @@ export const SETTINGS = {
   activeRide: "activeRide",
   activeRides: "activeRides",
   activeFlight: "activeFlight",
-  dollarRate: "dollarRate",
   liveryFolder: "liveryFolder",
   theme: "theme",
   dwell: "dwellSeconds",

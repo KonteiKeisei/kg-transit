@@ -1,5 +1,5 @@
-import { MODULE_ID, SETTINGS, formatClock, setting } from "./config.mjs";
-import { formatMoney, pay, walletValue } from "./fare.mjs";
+import { MODULE_ID, formatClock } from "./config.mjs";
+import { dollarsToCopper, formatMoney, pay, walletValue } from "./fare.mjs";
 import { AIRCRAFT, AIRLINES, ENCOUNTER_POINTS, formatMinutes, minutesUntil, planFlight } from "./flights.mjs";
 import { loadAirports, openIn } from "./airports.mjs";
 
@@ -8,9 +8,6 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 function partyMembers(group) {
   return Array.from(group?.system?.members ?? []).map((m) => m.actor ?? m).filter((a) => a?.id);
 }
-
-/** A ticket's price in coins: dollars at the world's rate (copper per dollar). */
-export const dollarsToCopper = (dollars) => Math.round(dollars * (Number(setting(SETTINGS.dollarRate)) || 1000));
 
 /** The scene's year (KG Cities) and the calendar's month, for the fare in force. */
 function when(scene) {

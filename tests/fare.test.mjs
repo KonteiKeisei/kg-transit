@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fareValue, formatMoney, makeChange, pay, walletValue } from "../scripts/fare.mjs";
+import { dollarsToCopper, fareValue, formatMoney, makeChange, pay, walletValue } from "../scripts/fare.mjs";
 const formatDollars = formatMoney;
 
 const wallet = (pp = 0, gp = 0, ep = 0, sp = 0, cp = 0) => ({ pp, gp, ep, sp, cp });
@@ -34,12 +34,11 @@ test("money text: coins without KG Cities, dollars with it", () => {
 
 test("wallet value and money text", () => {
   assert.equal(walletValue(wallet(1, 2, 1, 3, 4)), 1000 + 200 + 50 + 30 + 4);
-  // With KG Cities: dollars, at copper per dollar (1000 by default: $1 a platinum piece).
+  // With KG Cities: dollars ($1 is a platinum piece).
   const formatMoney = (c, o = {}) => formatDollars(c, { dollars: true, ...o });
   assert.equal(formatMoney(4980), "$4.98");
   assert.equal(formatMoney(150), "$0.15");
   assert.equal(formatMoney(1946900), "$1,946.90");
-  assert.equal(formatMoney(150, { rate: 100 }), "$1.50");
   assert.equal(formatMoney(0), "$0.00");
   assert.equal(formatMoney(0, { free: true }), "free");
 });
@@ -66,6 +65,23 @@ test("value is conserved", () => {
     const r = pay(w, 35);
     assert.equal(walletValue(r.after), walletValue(w) - 35);
     for (const v of Object.values(r.after)) assert.ok(v >= 0);
+  }
+});
+
+test("with KG Cities, coins are US money", () => {
+  const before = globalThis.game;
+  globalThis.game = { modules: { get: (id) => (id === "kg-cities" ? { active: true } : null) } };
+  try {
+    assert.equal(walletValue(wallet(1, 1, 1, 1, 1)), 1410);
+    assert.equal(formatMoney(fareValue({ amount: 3, coin: "gp" })), "$0.75"); // Boston, 1986.
+    assert.equal(formatMoney(fareValue({ amount: 9, coin: "ep" })), "$0.90"); // Chicago, 1986.
+    const r = pay(wallet(1), fareValue({ amount: 3, coin: "gp" }));
+    assert.deepEqual(r.change, wallet(0, 1));
+    assert.equal(pay(wallet(0, 2), fareValue({ amount: 3, coin: "gp" })), null);
+    assert.deepEqual(makeChange(410), wallet(0, 1, 1, 1, 1));
+    assert.equal(formatMoney(walletValue(pay(wallet(400), dollarsToCopper(321.456)).after)), "$78.54");
+  } finally {
+    globalThis.game = before;
   }
 });
 

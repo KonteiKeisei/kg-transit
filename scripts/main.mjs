@@ -17,7 +17,7 @@ const ride = new RideController();
 const flights = new FlightController();
 let editor = null;
 /** Shown in the browser console, to tell which build a server is running. */
-const BUILD = "2026-11-11 dollars";
+const BUILD = "2026-12-24 US coins";
 
 Hooks.once("init", () => {
   console.info(`${MODULE_ID} | ${game.modules.get(MODULE_ID)?.version} (build ${BUILD})`);
@@ -81,11 +81,6 @@ Hooks.once("init", () => {
     onChange: (value) => ride.sync({ many: value })
   });
 
-  register(SETTINGS.dollarRate, {
-    name: "Money: copper per dollar",
-    hint: "With KG Cities only (without it, prices show in coins): every price, fare and purse is shown in dollars. Payments still come out of the sheets' coins at this rate. 1000 makes a dollar one platinum piece; a coast-to-coast coach ticket of 1986 ($321) is then 321 pp.",
-    scope: "world", config: true, type: Number, default: 1000, range: { min: 10, max: 10000, step: 10 }
-  });
   register(SETTINGS.liveryFolder, {
     name: "Plane liveries folder",
     hint: "Optional. A folder of your own airline liveries, side views nose to the left on a transparent background, named <airline>-<plane>.webp or .png (for example united-dc10.webp, twa-l1011.png). A flight uses its airline's livery when the folder has one, otherwise the white plane with its tail painted.",
@@ -113,6 +108,9 @@ Hooks.once("init", () => {
     new BoardDialog({ originId, layer, ride }).render({ force: true });
   };
 });
+
+// 3DS:ATLAS shows release_notes.txt after an update.
+Hooks.once("setup", () => game.modules.get("3ds-atlas")?.api?.register?.(MODULE_ID, { title: "KG Transit", github: "KonteiKeisei/kg-transit" }));
 
 Hooks.once("ready", () => {
   ride.init();
